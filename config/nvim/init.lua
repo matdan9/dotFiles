@@ -559,14 +559,30 @@ require('codecompanion').setup({
   },
 })
 
+-- Function to open diagnostics in a vertical split using location list
+vim.api.nvim_create_user_command("OpenDiagnosticsVSplit", function()
+  -- Populate the location list with diagnostics, but don't open it yet
+  vim.diagnostic.setloclist({ open = false })
+  -- Open a vertical split with the location list (like :lopen but vertical)
+  vim.cmd("vertical lopen")
+end, {})
+
+vim.keymap.set("n", "ge", function()
+  vim.diagnostic.setloclist({ open = false }) -- don't open and focus
+  local window = vim.api.nvim_get_current_win()
+  vim.cmd.lwindow() -- open+focus loclist if has entries, else close -- this is the magic toggle command
+  vim.api.nvim_set_current_win(window) -- restore focus to window you were editing (delete this if you want to stay in loclist)
+end, { buffer = bufnr })
+
+
 vim.o.background = "dark"
 vim.cmd([[set background=dark]])
 vim.cmd([[set ts=4 sw=4]])
 vim.cmd([[colorscheme gruvbox]])
 vim.cmd([[map gn :bnext<cr>]])
 vim.cmd([[map gp :bprevious<cr>]])
-vim.cmd([[map ge :lua vim.diagnostic.setloclist()<cr>]])
 vim.cmd([[setlocal spell spelllang=en_us,fr]])
+-- vim.cmd([[map ge :lua vim.diagnostic.setloclist()<cr>]])
 -- vim.opt.expandtab = false
 
 -- vim.opt.swapfile = true

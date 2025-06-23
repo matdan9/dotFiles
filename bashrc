@@ -40,8 +40,8 @@ PROMPT_COMMAND="__ps1"
 
 # ENV VARIABLE
 export TERM=xterm-256color
-export VISUAL="vim"
-export EDITOR="vim"
+export VISUAL="nvim"
+export EDITOR="nvim"
 export TERMINAL="alacritty"
 export PATH="/usr/local/bin:${PATH}:${HOME}/go/bin:${HOME}/.local/bin"
 
@@ -53,6 +53,9 @@ alias less="less -R"
 alias grep="grep --color=always -n"
 alias nv="nvim"
 alias ambient="mpv https://www.youtube.com/watch?v=nRe3xFeyhVY&t=2049s"
+alias idf=". ~/build/esp-idf/export.sh"
+alias idf51=". ~/build/esp-idf51/export.sh"
+alias stmgdbserv="ST-LINK_gdbserver -d -s -v -t -cp /opt/stm32cubeprog/bin -m 1 -g"
 
 # USE VIM KEYBINDS
 set -o vi
