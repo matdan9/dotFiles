@@ -23,7 +23,8 @@ background = "#282828"
 foreground = "#fbf1c7"
 
 [cursor]
-blink_interval = 400
+blink_interval = 300
+blink_timeout = 0
 
 [cursor.style]
 blinking="Always"

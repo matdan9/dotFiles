@@ -56,6 +56,7 @@ alias nv="nvim"
 alias ambient="mpv https://www.youtube.com/watch?v=nRe3xFeyhVY&t=2049s"
 alias idf=". ~/build/esp-idf/export.sh"
 alias idf51=". ~/build/esp-idf51/export.sh"
+alias idf511=". ~/build/esp-idf-v5.1.1/export.sh"
 alias stmgdbserv="ST-LINK_gdbserver -d -s -v -t -cp /opt/stm32cubeprog/bin -m 1 -g"
 
 # USE VIM KEYBINDS
