@@ -39,13 +39,13 @@ __ps1() {
 PROMPT_COMMAND="__ps1"
 
 # ENV VARIABLE
-if [ -z "$MATDAN_ENV_SET" ]; then
-	echo -e "${YELLOW}Setting up environment variables...${RESET}"
+if [ -z ${MATDAN_ENV_IS_SETUP} ]; then
+	echo "Setting up PATH, XDG_DATA_HOME"
+	export MATDAN_ENV_IS_SETUP="TRUE"
 	export PATH="/usr/local/bin:${PATH}:${HOME}/go/bin:${HOME}/.local/bin"
-	export MATDAN_ENV_SET="TRUE"
 fi
 export TERM=xterm-256color
-export VISUAL="nvim"
+export VISUAL="less"
 export EDITOR="nvim"
 export TERMINAL="alacritty"
 export CMAKE_EXPORT_COMPILE_COMMANDS=1 # makes sure cmake always exports compile commands for clangd
