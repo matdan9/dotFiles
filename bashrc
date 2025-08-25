@@ -39,12 +39,15 @@ __ps1() {
 PROMPT_COMMAND="__ps1"
 
 # ENV VARIABLE
+if [ -z "$MATDAN_ENV_SET" ]; then
+	echo -e "${YELLOW}Setting up environment variables...${RESET}"
+	export PATH="/usr/local/bin:${PATH}:${HOME}/go/bin:${HOME}/.local/bin"
+	export MATDAN_ENV_SET="TRUE"
+fi
 export TERM=xterm-256color
 export VISUAL="nvim"
 export EDITOR="nvim"
 export TERMINAL="alacritty"
-export PATH="/usr/local/bin:${PATH}:${HOME}/go/bin:${HOME}/.local/bin"
-export XDG_DATA_HOME="${HOME}/.local/share:${XDG_DATA_HOME}"
 export CMAKE_EXPORT_COMPILE_COMMANDS=1 # makes sure cmake always exports compile commands for clangd
 export CMAKE_COLOR_DIAGNOSTICS="ON" # enables colored diagnostics in cmake
 
@@ -60,6 +63,7 @@ alias idf=". ~/build/esp-idf/export.sh"
 alias idf51=". ~/build/esp-idf51/export.sh"
 alias idf511=". ~/build/esp-idf-v5.1.1/export.sh"
 alias stmgdbserv="ST-LINK_gdbserver -d -s -v -t -cp /opt/stm32cubeprog/bin -m 1 -g"
+alias oocd="openocd -f interface/stlink.cfg -f target/stm32f7x.cfg"
 
 # USE VIM KEYBINDS
 set -o vi
@@ -80,3 +84,5 @@ if command -v ng &> /dev/null
 then
 	source <(ng completion script)
 fi
+
+export JAVA_HOME=/usr/lib/jvm/default
