@@ -27,7 +27,7 @@ xset r rate 200 30
 # xrandr --output hdmi-0 --mode 1920x1080 --pos 0x0 --rotate normal --rate 119.98 --output dp-0 --primary --mode 3840x2160 --pos 0x1080 --rotate normal --rate 143.99
 
 # Wall paper
-feh --bg-scale "/home/matdan/Pictures/$(ls ~/Pictures | shuf -n 1)"
+# feh --bg-scale "/home/matdan/Pictures/$(ls ~/Pictures | shuf -n 1)"
 
 # adding a clock to DWM
 while true; do
