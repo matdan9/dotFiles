@@ -130,7 +130,7 @@ require('lazy').setup({
       -- Set :terminal colors
       vim.g.doom_one_terminal_colors = true
       -- Enable italic comments
-      vim.g.doom_one_italic_comments = false
+      vim.g.doom_one_italic_comments = true
       -- Enable TS support
       vim.g.doom_one_enable_treesitter = true
       -- Color whole diagnostic text or only underline
@@ -145,7 +145,7 @@ require('lazy').setup({
       -- Plugins integration
       vim.g.doom_one_plugin_neorg = true
       vim.g.doom_one_plugin_barbar = false
-      vim.g.doom_one_plugin_telescope = false
+      vim.g.doom_one_plugin_telescope = true
       vim.g.doom_one_plugin_neogit = true
       vim.g.doom_one_plugin_nvim_tree = true
       vim.g.doom_one_plugin_dashboard = true
@@ -164,7 +164,7 @@ require('lazy').setup({
     opts = {
       options = {
         icons_enabled = true,
-        theme = 'doom-one',
+        theme = 'gruvbox',
         component_separators = '|',
         section_separators = '',
       },
@@ -707,7 +707,7 @@ vim.g.copilot_no_tab_map = true
 vim.o.background = "dark"
 vim.cmd([[set background=dark]])
 vim.cmd([[set ts=4 sw=4]])
-vim.cmd([[colorscheme doom-one]])
+vim.cmd([[colorscheme gruvbox]])
 vim.cmd([[map gn :bnext<cr>]])
 vim.cmd([[map gp :bprevious<cr>]])
 vim.cmd([[setlocal spell spelllang=en_us,fr]])
