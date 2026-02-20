@@ -6,3 +6,4 @@ semd.pdf
 *.pem
 AGENTS.md
 .cache
+.clangd

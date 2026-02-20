@@ -720,7 +720,7 @@ vim.g.copilot_no_tab_map = true
 
 vim.o.background = "dark"
 vim.cmd([[set background=dark]])
-vim.cmd([[set ts=4 sw=4]])
+-- vim.cmd([[set ts=4 sw=4]])
 vim.cmd([[colorscheme gruvbox]])
 vim.cmd([[map gn :bnext<cr>]])
 vim.cmd([[map gp :bprevious<cr>]])
@@ -729,3 +729,13 @@ vim.cmd([[setlocal spell spelllang=en_us,fr]])
 -- custom commands
 
 vim.api.nvim_create_user_command('Cleanup', '%s/\\s\\+$//e', { nargs = 0 }) -- :W to write
+
+-- force tab settings for makefiles
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "make",
+  callback = function()
+    vim.opt_local.expandtab = false
+    vim.opt_local.tabstop = 4
+    vim.opt_local.shiftwidth = 4
+  end,
+})
