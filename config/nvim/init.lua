@@ -43,15 +43,12 @@ require('lazy').setup({
     },
   },
 
-  -- AI completion [CODE COMPANION]
-  'github/copilot.vim',
   {
-    "olimorris/codecompanion.nvim",
-    config = true,
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "nvim-treesitter/nvim-treesitter",
-    },
+    "L3MON4D3/LuaSnip",
+    -- follow latest release.
+    version = "v2.*", -- Replace <CurrentMajor> by the latest released major (first number of latest release)
+    -- install jsregexp (optional!).
+    build = "make install_jsregexp"
   },
 
   -- Autocompletion
@@ -65,6 +62,60 @@ require('lazy').setup({
       'hrsh7th/cmp-nvim-lsp',
       -- Adds a number of user-friendly snippets
       'rafamadriz/friendly-snippets',
+    },
+  },
+
+  -- AI
+  {
+    "zbirenbaum/copilot.lua",
+    cmd = "Copilot",
+    build = ":Copilot auth",
+    event = "BufReadPost",
+    opts = {
+      suggestion = {
+        enabled = true,
+        auto_trigger = true,
+        hide_during_completion = true,
+        debounce = 15,
+        trigger_on_accept = true,
+        keymap = {
+          accept = "<C-]>",
+          accept_word = false,
+          accept_line = false,
+          next = "<M-]>",
+          prev = "<M-[>",
+          dismiss = false,
+          toggle_auto_trigger = false,
+        },
+      },
+      panel = { enabled = false },
+      filetypes = {
+        markdown = true,
+        help = true,
+      },
+    },
+  },
+
+  {
+    "sudo-tee/opencode.nvim",
+    config = function()
+      require("opencode").setup({})
+    end,
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      {
+        "MeanderingProgrammer/render-markdown.nvim",
+        opts = {
+          anti_conceal = { enabled = false },
+          file_types = { 'opencode_output' },
+        },
+        ft = { 'Avante', 'copilot-chat', 'opencode_output' },
+      },
+      -- Optional, for file mentions and commands completion, pick only one
+      'hrsh7th/nvim-cmp',
+
+      -- Optional, for file mentions picker, pick only one
+      'nvim-telescope/telescope.nvim',
     },
   },
 
@@ -174,7 +225,6 @@ require('lazy').setup({
   -- Fuzzy Finder (files, lsp, etc)
   {
     'nvim-telescope/telescope.nvim',
-    branch = '0.1.x',
     dependencies = {
       'nvim-lua/plenary.nvim',
       -- Fuzzy Finder Algorithm which requires local dependencies to be built.
@@ -192,16 +242,149 @@ require('lazy').setup({
     },
   },
 
-  -- Treesitter
   {
-    'nvim-treesitter/nvim-treesitter',
-    dependencies = {
-      'nvim-treesitter/nvim-treesitter-textobjects',
+    "nvim-treesitter/nvim-treesitter",
+    lazy = false,
+    event = "BufRead",
+    branch = "main",
+    build = ":TSUpdate",
+    ---@class TSConfig
+    opts = {
+      -- custom handling of parsers
+      ensure_installed = {
+        "comment",
+        "bash",
+        "c",
+        "css",
+        "diff",
+        "go",
+        "gomod",
+        "gowork",
+        "gosum",
+        "html",
+        "javascript",
+        "typescript",
+        "jsdoc",
+        "json",
+        "lua",
+        "luadoc",
+        "luap",
+        "markdown",
+        "markdown_inline",
+        "query",
+        "regex",
+        "toml",
+        "tsx",
+        "vim",
+        "vimdoc",
+        "yaml",
+        "sql",
+        "cpp",
+        "python",
+        "sql",
+        "rust",
+        "glsl",
+      },
     },
-    build = ':TSUpdate',
+    config = function(_, opts)
+      -- install parsers from custom opts.ensure_installed
+      if opts.ensure_installed and #opts.ensure_installed > 0 then
+        require("nvim-treesitter").install(opts.ensure_installed)
+        -- register and start parsers for filetypes
+        for _, parser in ipairs(opts.ensure_installed) do
+          local filetypes = parser -- In this case, parser is the filetype/language name
+          vim.treesitter.language.register(parser, filetypes)
+
+          vim.api.nvim_create_autocmd({ "FileType" }, {
+            pattern = filetypes,
+            callback = function(event)
+              vim.treesitter.start(event.buf, parser)
+            end,
+          })
+        end
+      end
+
+      -- Auto-install and start parsers for any buffer
+      vim.api.nvim_create_autocmd({ "BufRead" }, {
+        callback = function(event)
+          local bufnr = event.buf
+          local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
+
+          -- Skip if no filetype
+          if filetype == "" then
+            return
+          end
+
+          -- Check if this filetype is already handled by explicit opts.ensure_installed config
+          for _, filetypes in pairs(opts.ensure_installed) do
+            local ft_table = type(filetypes) == "table" and filetypes or { filetypes }
+            if vim.tbl_contains(ft_table, filetype) then
+              return -- Already handled above
+            end
+          end
+
+          -- Get parser name based on filetype
+          local parser_name = vim.treesitter.language.get_lang(filetype) -- might return filetype (not helpful)
+          if not parser_name then
+            return
+          end
+          -- Try to get existing parser (helpful check if filetype was returned above)
+          local parser_configs = require("nvim-treesitter.parsers")
+          if not parser_configs[parser_name] then
+            return -- Parser not available, skip silently
+          end
+
+          local parser_installed = pcall(vim.treesitter.get_parser, bufnr, parser_name)
+
+          if not parser_installed then
+            -- If not installed, install parser synchronously
+            require("nvim-treesitter").install({ parser_name }):wait(30000)
+          end
+
+          -- let's check again
+          parser_installed = pcall(vim.treesitter.get_parser, bufnr, parser_name)
+
+          if parser_installed then
+            -- Start treesitter for this buffer
+            vim.treesitter.start(bufnr, parser_name)
+          end
+        end,
+      })
+    end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter-context",
+    event = "BufRead",
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter",
+      event = "BufRead",
+    },
+    opts = {
+      multiwindow = true,
+    },
   },
 
   { 'mrjones2014/smart-splits.nvim' }, -- smarter splits (tmux integration)
+
+  -- finding keybinds
+  {
+    "folke/which-key.nvim",
+    event = "VeryLazy",
+    opts = {
+      -- your configuration comes here
+      -- or leave it empty to use the default settings
+      -- refer to the configuration section below
+    },
+    keys = {
+      {
+        "<leader>?",
+        function()
+          require("which-key").show({ global = false })
+        end,
+        desc = "Buffer Local Keymaps (which-key)",
+      },
+    },
+  }
 
 }, {})
 
@@ -371,25 +554,6 @@ vim.keymap.set('n', '<leader>sG', ':LiveGrepGitRoot<cr>', { desc = '[S]earch by 
 vim.keymap.set('n', '<leader>sd', require('telescope.builtin').diagnostics, { desc = '[S]earch [D]iagnostics' })
 vim.keymap.set('n', '<leader>sr', require('telescope.builtin').resume, { desc = '[S]earch [R]esume' })
 
--- [[ Configure Treesitter ]]
--- See `:help nvim-treesitter`
--- Defer Treesitter setup after first render to improve startup time of 'nvim {filename}'
-vim.defer_fn(function()
-  require('nvim-treesitter.configs').setup {
-    -- Add languages to be installed here that you want installed for treesitter
-    ensure_installed = { 'c', 'cpp', 'go', 'lua', 'python', 'rust', 'tsx', 'javascript', 'typescript', 'vimdoc', 'vim', 'bash', 'java', 'html', 'css', 'markdown' },
-
-    -- Autoinstall languages that are not installed. Defaults to false (but you can change for yourself!)
-    auto_install = true,
-    sync_install = true,
-
-    highlight = {
-      enable = true,
-      additional_vim_regex_highlighting = false,
-    },
-  }
-end, 0)
-
 -- mason-lspconfig requires that these setup functions are called in this order
 -- before setting up the servers.
 require('mason').setup()
@@ -497,18 +661,6 @@ cmp.setup {
   },
 }
 
--- CONFIGURE AI CODE COMPANION
-require('codecompanion').setup({
-  strategies = {
-    chat = {
-      adapter = "copilot",
-    },
-    inline = {
-      adapter = "copilot",
-    },
-  },
-})
-
 -- Function to open diagnostics in a vertical split using location list
 vim.api.nvim_create_user_command("OpenDiagnosticsVSplit", function()
   -- Populate the location list with diagnostics, but don't open it yet
@@ -524,72 +676,10 @@ vim.keymap.set("n", "ge", function()
   vim.api.nvim_set_current_win(window) -- restore focus to window you were editing (delete this if you want to stay in loclist)
 end, { buffer = bufnr })
 
--- split navigation using Ctrl-h/j/k/l
--- local savedWindowMode = {}
--- local saveWindowMode = function()
---   -- Save the current window mode (normal, insert, terminal) to a variable
---   local windowId = vim.api.nvim_get_current_win()
---   local mode = vim.api.nvim_get_mode().mode
---   -- check appending at end of a line
---   if (savedWindowMode[windowId] == nil) then
---     savedWindowMode[windowId] = {}
---   end
---   savedWindowMode[windowId] = mode
--- end
--- 
--- local recoverWindowMode = function()
---   -- Recover the window mode from the saved variable
---   local windowId = vim.api.nvim_get_current_win()
---   if not savedWindowMode[windowId] then
---     return
---   end
---   local mode = savedWindowMode[windowId]
---   if not mode then
---     return
---   end
---   if mode == 'n' then
---     vim.cmd.stopinsert()
---     return
---   end
---   if mode == 'i' then
---     vim.cmd.startinsert()
---     return
---   end
---   if mode == 't' then
---     vim.cmd.startinsert()
---     return
---   end
--- end
--- 
--- local modes = { 't', 'n', 'i' }
--- local directions = { 'h', 'j', 'k', 'l' }
--- for i, direction in ipairs(directions) do
---   for j, mode in ipairs(modes) do
---     vim.keymap.set(mode, '<C-' .. direction .. '>', function()
---       saveWindowMode()
---       vim.cmd.wincmd(direction)
---       recoverWindowMode()
---     end, { desc = 'Move to ' .. (direction == 'h' and 'left' or direction == 'j' and 'below' or direction == 'k' and 'above' or 'right') .. ' window' })
---   end
--- end
-
 -- tabs
 vim.keymap.set('n', '<C-w>c', function()
   vim.cmd.tabnew()
 end)
-
--- map leader ai to codecompanion
-vim.keymap.set('n', '<leader>a', function()
-  require('codecompanion').actions()
-end, { desc = '[A]I actions' })
-
-vim.keymap.set('n', '<leader>ai', function()
-  require('codecompanion').toggle()
-end, { desc = '[A]I [I]nteraction' })
-
-vim.keymap.set('n', '<leader>an', function()
-  require('codecompanion').chat()
-end, { desc = '[A]I [N]ew' })
 
 -- Terminal config
 vim.keymap.set('t', '<C-w>[', '<C-\\><C-N>') -- exit terminal mode with Ctrl-w [ (reminiscent of tmux)
@@ -704,19 +794,18 @@ vim.keymap.set("n", "<leader>bd", function()
   vim.cmd.echo('"Buffer still open in other window, not deleted"')
 end, { desc = '[B]uffer [D]elete' })
 
--- format keymap
-vim.keymap.set('n', '<leader>fb', function()
-  vim.lsp.buf.format()
-end, { desc = '[F]ormat current [B]uffer' })
+
+vim.keymap.set({'n', 'v'}, '<leader>fb', ':lua vim.lsp.buf.format()<CR>', { desc = '[F]ormat visual [B]uffer' })
+
 
 -- copilot keymaps
-vim.keymap.set('i', '<C-]>', 'copilot#Accept("<CR>")', {
-  expr = true,
-  replace_keycodes = false,
-  silent = true,
-  desc = 'Accept Copilot suggestion',
-})
-vim.g.copilot_no_tab_map = true
+-- vim.keymap.set('i', '<C-]>', 'copilot#Accept("<CR>")', {
+--   expr = true,
+--   replace_keycodes = false,
+--   silent = true,
+--   desc = 'Accept Copilot suggestion',
+-- })
+-- vim.g.copilot_no_tab_map = true
 
 vim.o.background = "dark"
 vim.cmd([[set background=dark]])
@@ -724,10 +813,11 @@ vim.cmd([[set background=dark]])
 vim.cmd([[colorscheme gruvbox]])
 vim.cmd([[map gn :bnext<cr>]])
 vim.cmd([[map gp :bprevious<cr>]])
-vim.cmd([[setlocal spell spelllang=en_us,fr]])
+vim.cmd([[setlocal spell spelllang=en_us]])
+-- vim.cmd([[setlocal spell spelllang=en_us,fr]])
+-- vim.cmd([[inoremap <C-E> <C-N>]])
 
 -- custom commands
-
 vim.api.nvim_create_user_command('Cleanup', '%s/\\s\\+$//e', { nargs = 0 }) -- :W to write
 
 -- force tab settings for makefiles
