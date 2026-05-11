@@ -1,15 +1,34 @@
--- Set <space> as the leader keyinit.lua
+-- General vim settings
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
-
 vim.opt.guicursor = ""
-
 vim.opt.nu = true
 vim.opt.relativenumber = true
-
 vim.opt.smartindent = true
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
+
+-- Set search settings
+vim.o.hlsearch = true
+vim.o.ignorecase = true
+vim.o.smartcase = true
+
+-- Make line numbers default
+vim.wo.number = true
+
+vim.o.mouse = ''
+vim.o.breakindent = false
+vim.o.undofile = true
+vim.wo.signcolumn = 'yes'
+
+-- Decrease update time
+vim.o.updatetime = 250
+vim.o.timeoutlen = 300
+
+-- Set completeopt to have a better completion experience
+vim.o.completeopt = 'menuone,noselect'
+
+vim.o.termguicolors = true
 
 -- automatically get lazy if not installed
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -27,9 +46,8 @@ vim.opt.rtp:prepend(lazypath)
 
 -- getting plugins using lazy
 require('lazy').setup({
-  -- Git related plugins
-  'tpope/vim-fugitive',
-  'tpope/vim-rhubarb',
+
+  { 'nvim-mini/mini.nvim', version = false },
 
   -- Detect tabstop and shiftwidth automatically
   'tpope/vim-sleuth',
@@ -41,33 +59,6 @@ require('lazy').setup({
       'mason-org/mason.nvim', -- get lsp servers, formatters, linters
       'mason-org/mason-lspconfig.nvim', -- bridges mason.nvim with nvim-lspconfig
     },
-  },
-
-  {
-    "L3MON4D3/LuaSnip",
-    -- follow latest release.
-    version = "v2.*", -- Replace <CurrentMajor> by the latest released major (first number of latest release)
-    -- install jsregexp (optional!).
-    build = "make install_jsregexp"
-  },
-
-  -- Autocompletion
-  {
-    'hrsh7th/nvim-cmp',
-    dependencies = {
-      -- Snippet Engine & its associated nvim-cmp source
-      'L3MON4D3/LuaSnip',
-      'saadparwaiz1/cmp_luasnip',
-      -- Adds LSP completion capabilities
-      'hrsh7th/cmp-nvim-lsp',
-      -- Adds a number of user-friendly snippets
-      'rafamadriz/friendly-snippets',
-    },
-  },
-
-  -- motions
-  {
-    'justinmk/vim-sneak',
   },
 
   -- AI
@@ -104,7 +95,9 @@ require('lazy').setup({
   {
     "sudo-tee/opencode.nvim",
     config = function()
-      require("opencode").setup({})
+      require("opencode").setup({
+        preferred_completion = 'vim_complete',
+      })
     end,
     dependencies = {
       "nvim-lua/plenary.nvim",
@@ -116,52 +109,8 @@ require('lazy').setup({
         },
         ft = { 'Avante', 'copilot-chat', 'opencode_output' },
       },
-      -- Optional, for file mentions and commands completion, pick only one
-      'hrsh7th/nvim-cmp',
-
       -- Optional, for file mentions picker, pick only one
       'nvim-telescope/telescope.nvim',
-    },
-  },
-
-  -- Useful plugin to show you pending keybinds.
-  -- { 'folke/which-key.nvim', opts = {} },
-  {
-    -- Adds git related signs to the gutter, as well as utilities for managing changes
-    'lewis6991/gitsigns.nvim',
-    opts = {
-      -- See `:help gitsigns.txt`
-      signs = {
-        add = { text = '+' },
-        change = { text = '~' },
-        delete = { text = '_' },
-        topdelete = { text = '‾' },
-        changedelete = { text = '~' },
-      },
-      on_attach = function(bufnr)
-        vim.keymap.set('n', '<leader>hp', require('gitsigns').preview_hunk, { buffer = bufnr, desc = 'Preview git hunk' })
-
-        -- don't override the built-in and fugitive keymaps
-        local gs = package.loaded.gitsigns
-        vim.keymap.set({ 'n', 'v' }, ']c', function()
-          if vim.wo.diff then
-            return ']c'
-          end
-          vim.schedule(function()
-            gs.next_hunk()
-          end)
-          return '<Ignore>'
-        end, { expr = true, buffer = bufnr, desc = 'Jump to next hunk' })
-        vim.keymap.set({ 'n', 'v' }, '[c', function()
-          if vim.wo.diff then
-            return '[c'
-          end
-          vim.schedule(function()
-            gs.prev_hunk()
-          end)
-          return '<Ignore>'
-        end, { expr = true, buffer = bufnr, desc = 'Jump to previous hunk' })
-      end,
     },
   },
 
@@ -178,67 +127,13 @@ require('lazy').setup({
     config = true,
   },
 
-  {
-    'NTBBloodbath/doom-one.nvim',
-    setup = function()
-      -- Add color to cursor
-      vim.g.doom_one_cursor_coloring = false
-      -- Set :terminal colors
-      vim.g.doom_one_terminal_colors = true
-      -- Enable italic comments
-      vim.g.doom_one_italic_comments = true
-      -- Enable TS support
-      vim.g.doom_one_enable_treesitter = true
-      -- Color whole diagnostic text or only underline
-      vim.g.doom_one_diagnostics_text_color = false
-      -- Enable transparent background
-      vim.g.doom_one_transparent_background = false
-
-      -- Pumblend transparency
-      vim.g.doom_one_pumblend_enable = false
-      vim.g.doom_one_pumblend_transparency = 20
-
-      -- Plugins integration
-      vim.g.doom_one_plugin_neorg = true
-      vim.g.doom_one_plugin_barbar = false
-      vim.g.doom_one_plugin_telescope = true
-      vim.g.doom_one_plugin_neogit = true
-      vim.g.doom_one_plugin_nvim_tree = true
-      vim.g.doom_one_plugin_dashboard = true
-      vim.g.doom_one_plugin_startify = true
-      vim.g.doom_one_plugin_whichkey = true
-      vim.g.doom_one_plugin_indent_blankline = true
-      vim.g.doom_one_plugin_vim_illuminate = true
-      vim.g.doom_one_plugin_lspsaga = false
-    end,
-  },
-
-  {
-    -- Set lualine as statusline
-    'nvim-lualine/lualine.nvim',
-    -- See `:help lualine.txt`
-    opts = {
-      options = {
-        icons_enabled = true,
-        theme = 'gruvbox',
-        component_separators = '|',
-        section_separators = '',
-      },
-    },
-  },
-
   -- Fuzzy Finder (files, lsp, etc)
   {
     'nvim-telescope/telescope.nvim',
     dependencies = {
       'nvim-lua/plenary.nvim',
-      -- Fuzzy Finder Algorithm which requires local dependencies to be built.
-      -- Only load if `make` is available. Make sure you have the system
-      -- requirements installed.
       {
         'nvim-telescope/telescope-fzf-native.nvim',
-        -- NOTE: If you are having trouble with this installation,
-        --       refer to the README for telescope-fzf-native for more instructions.
         build = 'make',
         cond = function()
           return vim.fn.executable 'make' == 1
@@ -257,38 +152,17 @@ require('lazy').setup({
     opts = {
       -- custom handling of parsers
       ensure_installed = {
-        "comment",
+        "regex", "diff", "comment", "markdown", "markdown_inline", "tsx",
         "bash",
-        "c",
-        "css",
-        "diff",
-        "go",
-        "gomod",
-        "gowork",
-        "gosum",
-        "html",
-        "javascript",
-        "typescript",
-        "jsdoc",
-        "json",
-        "lua",
-        "luadoc",
-        "luap",
-        "markdown",
-        "markdown_inline",
-        "query",
-        "regex",
-        "toml",
-        "tsx",
-        "vim",
-        "vimdoc",
-        "yaml",
-        "sql",
-        "cpp",
+        "c", "rust", "cpp", "glsl",
+        "css", "html",
+        "go", "gomod", "gowork", "gosum",
+        "javascript", "typescript", "jsdoc",
+        "lua", "luadoc", "luap",
+        "toml", "json", "yaml",
+        "vim", "vimdoc",
+        "sql", "query",
         "python",
-        "sql",
-        "rust",
-        "glsl",
       },
     },
     config = function(_, opts)
@@ -360,50 +234,85 @@ require('lazy').setup({
 
   { 'mrjones2014/smart-splits.nvim' }, -- smarter splits (tmux integration)
 
-  -- finding keybinds
   {
-    "folke/which-key.nvim",
-    event = "VeryLazy",
+    -- Adds git related signs to the gutter, as well as utilities for managing changes
+    'lewis6991/gitsigns.nvim',
     opts = {
-      -- your configuration comes here
-      -- or leave it empty to use the default settings
-      -- refer to the configuration section below
-    },
-    keys = {
-      {
-        "<leader>?",
-        function()
-          require("which-key").show({ global = false })
-        end,
-        desc = "Buffer Local Keymaps (which-key)",
+      -- See `:help gitsigns.txt`
+      signs = {
+        add = { text = '+' },
+        change = { text = '~' },
+        delete = { text = '_' },
+        topdelete = { text = '‾' },
+        changedelete = { text = '~' },
       },
+      on_attach = function(bufnr)
+        vim.keymap.set('n', '<leader>hp', require('gitsigns').preview_hunk, { buffer = bufnr, desc = 'Preview git hunk' })
+        -- don't override the built-in and fugitive keymaps
+        local gs = package.loaded.gitsigns
+        vim.keymap.set({ 'n', 'v' }, ']h', function() gs.next_hunk() end, { expr = true, buffer = bufnr, desc = 'Jump to next hunk' })
+        vim.keymap.set({ 'n', 'v' }, '[h', function() gs.prev_hunk() end, { expr = true, buffer = bufnr, desc = 'Jump to previous hunk' })
+      end,
     },
-  }
+  },
 
 }, {})
 
--- Set search settings
-vim.o.hlsearch = true
-vim.o.ignorecase = true
-vim.o.smartcase = true
+-- MINI module activations
+require('mini.bracketed').setup({ -- combine '[' or ']' for motion
+  -- Disable <Space> suffix to avoid mini.clue intercepting <leader><Space>
+  -- (mini.bracketed maps [<Space>/]<Space> for blank line jumps by default)
+  blankline = { suffix = '' },
+}) 
+require('mini.jump2d').setup({
+  mappings = {
+    start_jumping = 's',
+  },
+})
+require('mini.misc').setup() -- mostly used for the zoom feature
+require('mini.ai').setup() -- better statusline
+require('mini.statusline').setup() -- better statusline
+require('mini.icons').setup() -- required for mini-completion
+require('mini.snippets').setup() -- required for mini-completion
+require('mini.completion').setup() -- auto complete (C-Space / C-n / A-Space)
+require('mini.git').setup() -- git commands and signs in gutter (:h :Git :h MiniGit-examples :h MiniGit.enable() :h MiniGit.get_buf_data())
+require('mini.files').setup({ mappings = { close = '<C-c>' } }) -- file explorer (':h MiniFile' '<leader>e' to open '=' to sync buff with FS)
+miniclue = require('mini.clue') -- Shows keybinds. Window will pop after 1 sec of a keybind started but no ended eg: <leader>, <">. <C-d> <C-u> to scroll in clue
+miniclue.setup({ -- show possible keybinds after pressing a trigger key
+  triggers = {
+    -- Leader triggers
+    { mode = { 'n', 'x' }, keys = '<Leader>' },
+    -- `[` and `]` keys
+    { mode = 'n', keys = '[' },
+    { mode = 'n', keys = ']' },
+    -- Built-in completion
+    { mode = 'i', keys = '<C-x>' },
+    -- `g` key
+    { mode = { 'n', 'x' }, keys = 'g' },
+    -- Marks
+    { mode = { 'n', 'x' }, keys = "'" },
+    { mode = { 'n', 'x' }, keys = '`' },
+    -- Registers
+    { mode = { 'n', 'x' }, keys = '"' },
+    { mode = { 'i', 'c' }, keys = '<C-r>' },
+    -- Window commands
+    { mode = 'n', keys = '<C-w>' },
+    -- `z` key
+    { mode = { 'n', 'x' }, keys = 'z' },
+  },
+  clues = {
+    -- Enhance this by adding descriptions for <Leader> mapping groups
+    miniclue.gen_clues.square_brackets(),
+    miniclue.gen_clues.builtin_completion(),
+    miniclue.gen_clues.g(),
+    miniclue.gen_clues.marks(),
+    miniclue.gen_clues.registers(),
+    miniclue.gen_clues.windows(),
+    miniclue.gen_clues.z(),
+  },
+})
 
--- Make line numbers default
-vim.wo.number = true
-
-vim.o.mouse = ''
-vim.o.breakindent = false
-vim.o.undofile = true
-
-vim.wo.signcolumn = 'yes'
-
--- Decrease update time
-vim.o.updatetime = 250
-vim.o.timeoutlen = 300
-
--- Set completeopt to have a better completion experience
-vim.o.completeopt = 'menuone,noselect'
-
-vim.o.termguicolors = true
+vim.keymap.set({'n', 't'}, '<C-w>z', ':vertical resize<CR>:resize<CR>', { desc = 'Zoom window' })
 
 -- Keymaps for better default experience
 -- See `:help vim.keymap.set()`
@@ -445,6 +354,7 @@ require("gruvbox").setup({
   dim_inactive = false,
   transparent_mode = false,
 })
+
 
 -- Telescope config
 require('telescope').setup {
@@ -525,17 +435,16 @@ end
 vim.api.nvim_create_user_command('LiveGrepGitRoot', live_grep_git_root, {})
 
 -- See `:help telescope.builtin`
-vim.keymap.set('n', '<leader>?', require('telescope.builtin').oldfiles, { desc = '[?] Find recently opened files' })
 vim.keymap.set('n', '<leader><space>', function()
   require('telescope.builtin').buffers({ sort_mru = true, })
 end, { desc = '[ ] Find existing buffers'})
 
+vim.keymap.set('n', '<leader>ft', function()
+  require('telescope.builtin').buffers({ sort_mru = true, cwd = "term://" })
+end, { desc = '[F]ind existing [T]erminals'})
+
 vim.keymap.set('n', '<leader>/', function()
-  -- You can pass additional configuration to telescope to change theme, layout, etc.
-  require('telescope.builtin').current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-    winblend = 10,
-    previewer = false,
-  })
+  require('telescope.builtin').current_buffer_fuzzy_find(require('telescope.themes').get_dropdown { })
 end, { desc = '[/] Fuzzily search in current buffer' })
 
 vim.keymap.set('n', '<leader>ff', require('telescope.builtin').git_files, { desc = 'Search [G]it [F]iles' })
@@ -553,14 +462,8 @@ vim.keymap.set('n', '<leader>sr', require('telescope.builtin').resume, { desc = 
 require('mason').setup()
 require('mason-lspconfig').setup()
 
--- nvim-cmp supports additional completion capabilities, so broadcast that to servers
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities = require('cmp_nvim_lsp').default_capabilities(capabilities)
-
 -- Ensure the servers above are installed
-require("mason-lspconfig").setup {
-  automatic_enable = true,
-}
+require("mason-lspconfig").setup { automatic_enable = true, }
 
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
@@ -578,7 +481,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     nmap('<leader>rn', vim.lsp.buf.rename, '[R]e[n]ame')
     nmap('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction')
-
     nmap('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
     nmap('gr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
     nmap('gI', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
@@ -588,7 +490,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     -- See `:help K` for why this keymap
     nmap('K', vim.lsp.buf.hover, 'Hover Documentation')
-    -- nmap('<M-k>', vim.lsp.buf.signature_help, 'Signature Documentation')
 
     -- Lesser used LSP functionality
     nmap('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
@@ -604,64 +505,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end, { desc = 'Format current buffer with LSP' })
   end,
 })
-
--- Configure nvim-cmp
-local cmp = require 'cmp'
-local luasnip = require 'luasnip'
-require('luasnip.loaders.from_vscode').lazy_load()
-luasnip.config.setup {}
-
-cmp.setup {
-  snippet = {
-    expand = function(args)
-      luasnip.lsp_expand(args.body)
-    end,
-  },
-  mapping = cmp.mapping.preset.insert {
-	-- TODO should i bring those back (collision with tmux C-n C-p
-    -- ['<C-n>'] = cmp.mapping.select_next_item(),
-    -- ['<C-p>'] = cmp.mapping.select_prev_item(),
-    ['<C-d>'] = cmp.mapping.scroll_docs(-4),
-    ['<C-f>'] = cmp.mapping.scroll_docs(4),
-    -- ['<C-Space>'] = cmp.mapping.complete {},
-    ['<C-Space>'] = cmp.mapping.confirm {
-      behavior = cmp.ConfirmBehavior.Replace,
-      select = true,
-    },
-
-    -- ['<C-Enter>'] = cmp.mapping(function(fallback)
-    --   if cmp.visible() then
-    --     cmp.select_next_item()
-    --   elseif luasnip.expand_or_locally_jumpable() then
-    --     luasnip.expand_or_jump()
-    --   else
-    --     fallback()
-    --   end
-    -- end, { 'i', 's' }),
-
-    ['<S-Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_prev_item()
-      elseif luasnip.locally_jumpable(-1) then
-        luasnip.jump(-1)
-      else
-        fallback()
-      end
-    end, { 'i', 's' }),
-  },
-  sources = {
-    { name = 'nvim_lsp' },
-    { name = 'luasnip' },
-  },
-}
-
--- Function to open diagnostics in a vertical split using location list
-vim.api.nvim_create_user_command("OpenDiagnosticsVSplit", function()
-  -- Populate the location list with diagnostics, but don't open it yet
-  vim.diagnostic.setloclist({ open = false })
-  -- Open a vertical split with the location list (like :lopen but vertical)
-  vim.cmd("vertical lopen")
-end, {})
 
 vim.keymap.set("n", "ge", function()
   vim.diagnostic.setloclist({ open = false }) -- don't open and focus
@@ -697,6 +540,7 @@ vim.keymap.set('n', '<leader>vt', function() -- open terminal in new vertical wi
   vim.api.nvim_feedkeys('i', 'n', false) -- enter insert mode in terminal
 end)
 
+-- remove line numbers from terminal buffers
 vim.api.nvim_create_autocmd('BufEnter', {
   group = vim.api.nvim_create_augroup("term-start", { clear = true }),
   callback = function()
@@ -705,6 +549,35 @@ vim.api.nvim_create_autocmd('BufEnter', {
     end
     vim.opt.number = false
     vim.opt.relativenumber = false
+  end
+})
+
+-- make nvim follow cwd of terminal
+vim.api.nvim_create_autocmd({'BufEnter', 'TermEnter', 'TermLeave'}, {
+  desc = "cd to cwd on enter",
+  pattern = "term://*",
+  callback = function(args)
+    local cwd = vim.fn.resolve('/proc/' .. vim.b.terminal_job_pid .. '/cwd')
+    if vim.fn.isdirectory(cwd) == 0 then return end
+    vim.fn.chdir(cwd)
+  end,
+})
+-- :help terminal-ocs7 handle OSC 7 dir change requests from terminal (e.g. when using zoxide or autojump)
+vim.api.nvim_create_autocmd({ 'TermRequest' }, {
+  desc = 'Handles OSC 7 dir change requests',
+  callback = function(ev)
+    local val, n = string.gsub(ev.data.sequence, '\027]7;file://[^/]*', '')
+    if n < 1 then return end
+    -- OSC 7: dir-change
+    local dir = val
+    if vim.fn.isdirectory(dir) == 0 then
+      vim.notify('invalid dir: '..dir)
+      return
+    end
+    vim.b[ev.buf].osc7_dir = dir
+    if vim.api.nvim_get_current_buf() == ev.buf then
+      vim.cmd.lcd(dir)
+    end
   end
 })
 
@@ -750,10 +623,10 @@ vim.keymap.set({'n', 't'}, '<C-k>', require('smart-splits').move_cursor_up)
 vim.keymap.set({'n', 't'}, '<C-l>', require('smart-splits').move_cursor_right)
 vim.keymap.set({'n', 't'}, '<C-\\>', require('smart-splits').move_cursor_previous)
 -- swapping buffers between windows
-vim.keymap.set({'n', 't'}, '<leader><leader>h', require('smart-splits').swap_buf_left)
-vim.keymap.set({'n', 't'}, '<leader><leader>j', require('smart-splits').swap_buf_down)
-vim.keymap.set({'n', 't'}, '<leader><leader>k', require('smart-splits').swap_buf_up)
-vim.keymap.set({'n', 't'}, '<leader><leader>l', require('smart-splits').swap_buf_right)
+vim.keymap.set({'n'}, '<leader><leader>h', require('smart-splits').swap_buf_left)
+vim.keymap.set({'n'}, '<leader><leader>j', require('smart-splits').swap_buf_down)
+vim.keymap.set({'n'}, '<leader><leader>k', require('smart-splits').swap_buf_up)
+vim.keymap.set({'n'}, '<leader><leader>l', require('smart-splits').swap_buf_right)
 
 -- tab navigation
 vim.keymap.set('n', '<leader>tn', function() vim.cmd.tabnext() end, { desc = 'Go to [T]ab [N]ext' })
@@ -767,6 +640,9 @@ vim.keymap.set('n', '<leader>7', function() vim.cmd.tabn(7) end, { desc = 'Go to
 vim.keymap.set('n', '<leader>8', function() vim.cmd.tabn(8) end, { desc = 'Go to tab 8' })
 vim.keymap.set('n', '<leader>9', function() vim.cmd.tabn(9) end, { desc = 'Go to tab 9' })
 vim.keymap.set('n', '<leader>0', function() vim.cmd.tablast() end, { desc = 'Go to last tab' })
+
+-- open file explorer
+vim.keymap.set('n', '<leader>e', ':lua MiniFiles.open()<CR>', { desc = '[E]xplorer' })
 
 -- buffer keymaps
 vim.keymap.set("n", "<leader>bd", function()
@@ -789,22 +665,22 @@ vim.keymap.set("n", "<leader>bd", function()
 end, { desc = '[B]uffer [D]elete' })
 
 
-vim.keymap.set({'n', 'v'}, '<leader>fb', ':lua vim.lsp.buf.format()<CR>', { desc = '[F]ormat visual [B]uffer' })
+-- NOTE: if not working with visual selection, the LSP/formatter isn't supporting rage formatting
+vim.keymap.set({'n', 'v'}, '<leader>fb', function() vim.lsp.buf.format() end, { desc = '[F]ormat visual [B]uffer' })
 
-
--- copilot keymaps
--- vim.keymap.set('i', '<C-]>', 'copilot#Accept("<CR>")', {
---   expr = true,
---   replace_keycodes = false,
---   silent = true,
---   desc = 'Accept Copilot suggestion',
--- })
--- vim.g.copilot_no_tab_map = true
+-- fix floating window not having the same background as normal windows
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = function()
+    local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+    vim.api.nvim_set_hl(0, "NormalFloat", { fg = normal.fg, bg = normal.bg, })
+  end,
+})
+-- set the color scheme
+vim.cmd.colorscheme("gruvbox")
 
 vim.o.background = "dark"
 vim.cmd([[set background=dark]])
--- vim.cmd([[set ts=4 sw=4]])
-vim.cmd([[colorscheme gruvbox]])
+vim.cmd([[set ts=4 sw=4]])
 vim.cmd([[map gn :bnext<cr>]])
 vim.cmd([[map gp :bprevious<cr>]])
 vim.cmd([[setlocal spell spelllang=en_us]])
@@ -823,3 +699,6 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.shiftwidth = 4
   end,
 })
+vim.api.nvim_create_user_command('Cleanup', '%s/\\s\\+$//e', { nargs = 0 }) -- :Cleanup trim the trailing white spaces
+vim.api.nvim_create_user_command('Table', ":!column -t -s '|' -o '|'<CR>", { nargs = 0 }) -- :Table to format markdown tables
+vim.api.nvim_create_user_command('Diff', 'lua MiniDiff.toggle_overlay()<CR>', { nargs = 0 }) -- :Diff to toggle git diff view
