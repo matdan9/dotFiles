@@ -7,3 +7,8 @@ semd.pdf
 AGENTS.md
 .cache
 .clangd
+CLAUDE.md
+.claude
+.claude/*
+compile_commands.json
+.aiplans

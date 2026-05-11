@@ -50,6 +50,7 @@ export EDITOR="nvim"
 export TERMINAL="alacritty"
 export CMAKE_EXPORT_COMPILE_COMMANDS=1 # makes sure cmake always exports compile commands for clangd
 export CMAKE_COLOR_DIAGNOSTICS="ON" # enables colored diagnostics in cmake
+export GITLAB_HOST="http://gitlab.office.transtech.com"
 
 # ALIASES
 alias gitlen="git ls-files | xargs wc -l"
@@ -62,8 +63,9 @@ alias ambient="mpv https://www.youtube.com/watch?v=nRe3xFeyhVY&t=2049s"
 alias idf=". ~/build/esp-idf/export.sh"
 alias idf51=". ~/build/esp-idf51/export.sh"
 alias idf511=". ~/build/esp-idf-v5.1.1/export.sh"
-alias stmgdbserv="ST-LINK_gdbserver -d -s -v -t -cp /opt/stm32cubeprog/bin -m 1 -g"
+alias stmgdbserv="ST-LINK_gdbserver -d -s -v -t -cp /opt/stm32cubeclt/STM32CubeProgrammer/bin/ -m 1 -g"
 alias oocd="openocd -f interface/stlink.cfg -f target/stm32f7x.cfg"
+alias sharepoint="kinit mdgariepy@OFFICE.TRANSTECH.COM && sudo KRB5CCNAME=FILE:/tmp/krb5cc_1000 mount -t cifs //fileserver.office.transtech.com/share /home/matdan/shared -o sec=krb5,cruid=1000,uid=1000"
 
 # USE VIM KEYBINDS
 set -o vi
