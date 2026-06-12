@@ -4,18 +4,37 @@
 ---- MONITORS ----
 ------------------
 
+local mainMonitor = "desc:Dell Inc. DELL E2414H XPG0H4AM673U"
+local secMonitor = "desc:Dell Inc. DELL E2414H FF3N158VA6NU"
+local embeddedMonitor = "eDP-1"
+local thirdMonitor = "HDMI-A-1"
+
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
-    output   = "DP-1",
-    mode     = "3840x2160@143.99",
-    position = "0x1080",
+    output   = embeddedMonitor,
+    mode     = "1920x1200",
+    position = "3840x0",
     scale    = "1",
 })
 
 hl.monitor({
-    output   = "DP-2",
-    mode     = "1920x1080@119.88",
+    output   = secMonitor,
+    mode     = "1920x1080",
     position = "0x0",
+    scale    = "1",
+})
+
+hl.monitor({
+    output   = mainMonitor,
+    mode     = "1920x1080",
+    position = "1920x0",
+    scale    = "1",
+})
+
+hl.monitor({
+    output   = thirdMonitor,
+    mode     = "preferred",
+    position = "auto",
     scale    = "auto",
 })
 
@@ -34,25 +53,25 @@ hl.on("hyprland.start", function ()
     -- Autostart necessary processes (like notifications daemons, status bars, etc.)
     -- Or execute your favorite apps at launch like this:
     -- exec-once = nm-applet &
-    hel.exec_cmd("xwaylandvideobridge")
-    hel.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hel.exec_cmd("waybar")
+    hl.exec_cmd("xwaylandvideobridge")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("waybar")
 
      -- setup dbus session
-    hel.exec_cmd("wayland-xdg-desktop-setup")
+    hl.exec_cmd("wayland-xdg-desktop-setup")
 
     -- add wallpaper
-    hel.exec_cmd("swaybg -i ~/Documents/wallpaper.jpeg")
+    hl.exec_cmd("swaybg -i ~/Documents/wallpaper.jpeg")
 
      -- main monitor with xwayland
-    hel.exec_cmd("xrandr --output DP-1 --primary")
-    hel.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
+    hl.exec_cmd("xrandr --output DP-1 --primary")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
 
      -- notifications daemon
-    hel.exec_cmd("swaync")
+    hl.exec_cmd("swaync")
 
     --  idle daemon
-    hel.exec_cmd("hypridle")
+    hl.exec_cmd("hypridle")
 
 end)
 
@@ -104,7 +123,7 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.config({
     general = {
         gaps_in  = 5,
-        gaps_out = 20,
+        gaps_out = 5,
 
         border_size = 2,
 
@@ -299,8 +318,17 @@ hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({direction="d"}))
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key,     hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i, follow = false }))
+end
+
+-- bind workspace to monitor
+for i = 1, 5 do
+    hl.workspace_rule({ workspace = i, monitor = mainMonitor})
+end
+hl.workspace_rule({ workspace = "6", monitor = embeddedMonitor})
+for i = 7, 10 do
+    hl.workspace_rule({ workspace = i, monitor = secMonitor})
 end
 
 -- Example special workspace (scratchpad)
@@ -337,8 +365,6 @@ hl.bind(mainMod .. "+ N", hl.dsp.exec_cmd("mic"))
 hl.bind(mainMod .. "+ S", hl.dsp.exec_cmd("sound"))
 hl.bind(mainMod .. "+ SHIFT + S", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%+"))
 hl.bind(mainMod .. "+ SHIFT + A", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%-"))
-
-
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
