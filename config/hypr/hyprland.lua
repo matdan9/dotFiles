@@ -10,8 +10,6 @@ local embeddedMonitor = "eDP-1"
 local thirdMonitor = "HDMI-A-1"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-local mainMonitor = "DP-1"
-local secMonitor = "DP-2"
 hl.monitor({
     output   = embeddedMonitor,
     mode     = "1920x1200",
@@ -371,11 +369,11 @@ end
 
 -- bind workspace to monitor
 for i = 1, 5 do
-    hl.workspace_rule({ workspace = i, monitor = mainMonitor})
+    hl.workspace_rule({ workspace = i, monitor = mainMonitor, default = true})
 end
-hl.workspace_rule({ workspace = "6", monitor = embeddedMonitor})
+hl.workspace_rule({ workspace = "6", monitor = embeddedMonitor, default = true})
 for i = 7, 10 do
-    hl.workspace_rule({ workspace = i, monitor = secMonitor})
+    hl.workspace_rule({ workspace = i, monitor = secMonitor, default = true})
 end
 
 -- Example special workspace (scratchpad)
