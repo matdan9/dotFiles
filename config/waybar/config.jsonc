@@ -225,6 +225,7 @@
     // hyprland worskapces
     "hyprland/workspaces": {
         "format": "{icon}",
+        "on-click": "hyprctl dispatch \"hl.dsp.focus({workspace = '{name}'})\"",
         "on-scroll-up": "hyprctl dispatch workspace e+1",
         "on-scroll-down": "hyprctl dispatch workspace e-1"
     }

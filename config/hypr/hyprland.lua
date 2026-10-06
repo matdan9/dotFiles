@@ -61,7 +61,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wayland-xdg-desktop-setup")
 
     -- add wallpaper
-    hl.exec_cmd("swaybg -i ~/Documents/wallpaper.jpeg")
+    -- hl.exec_cmd("swaybg -i ~/Documents/wallpaper.jpeg")
+    hl.exec_cmd("waybg -i ~/TN-Through_the_Marshes.jpg -m fit")
 
      -- main monitor with xwayland
     hl.exec_cmd("xrandr --output DP-1 --primary")
@@ -85,14 +86,15 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
--- NVIDIA ENV VARIABLE
-hl.env("GBM_BACKEND", "nvidia-drm")
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
+-- GPU ENV VARIABLES
+-- This machine is AMD-only (Radeon 780M / HawkPoint1); there is no NVIDIA GPU.
+-- The previous nvidia values made libva try to load a nonexistent
+-- nvidia_drv_video.so, which broke VA-API ("vaInitialize failed") and crashed
+-- the GPU process in Electron/Chromium apps.
+hl.env("LIBVA_DRIVER_NAME", "radeonsi")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "mesa")
 
 -- ENV VAR
-hl.env("__GL_VRR_ALLOWED", "0")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("XDG_SESSION_TYPE", "wayland")
 
