@@ -55,17 +55,17 @@ hl.on("hyprland.start", function ()
     -- exec-once = nm-applet &
     hl.exec_cmd("xwaylandvideobridge")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("ashell")
 
      -- setup dbus session
     hl.exec_cmd("wayland-xdg-desktop-setup")
 
     -- add wallpaper
     -- hl.exec_cmd("swaybg -i ~/Documents/wallpaper.jpeg")
-    hl.exec_cmd("waybg -i ~/TN-Through_the_Marshes.jpg -m fit")
+    hl.exec_cmd("swaybg -i ~/TN-Through_the_Marshes.jpg -m fit")
 
-     -- main monitor with xwayland
-    hl.exec_cmd("xrandr --output DP-1 --primary")
+    -- main monitor with xwayland
+    -- hl.exec_cmd("xrandr --output DP-1 --primary")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
 
      -- notifications daemon
@@ -341,7 +341,6 @@ hl.bind(mainMod .. "+ TAB ", hl.dsp.group.next())
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", change_focus("l"))
-hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", change_focus("r"))
 hl.bind(mainMod .. " + up", change_focus("u"))
 hl.bind(mainMod .. " + down", change_focus("d"))
@@ -353,10 +352,7 @@ hl.bind(mainMod .. " + ALT + H", hl.dsp.window.resize({x=-50, y=0, relative=true
 hl.bind(mainMod .. " + ALT + L", hl.dsp.window.resize({x=50, y=0, relative=true}))
 hl.bind(mainMod .. " + ALT + K", hl.dsp.window.resize({x=0, y=-50, relative=true}))
 hl.bind(mainMod .. " + ALT + J",  hl.dsp.window.resize({x=0, y=50, relative=true}))
-hl.bind(mainMod .. " + SHIFT + H", function()
-    -- check if we are in a group
-    hl.dsp.window.move({direction="l", group_aware=true})
-end)
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({direction="l", group_aware=true}))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({direction="r", group_aware=true}))
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({direction="u", group_aware=true}))
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({direction="d", group_aware=true}))

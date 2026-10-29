@@ -61,37 +61,6 @@ require('lazy').setup({
     },
   },
 
-  -- AI
-  {
-    "zbirenbaum/copilot.lua",
-    cmd = "Copilot",
-    build = ":Copilot auth",
-    event = "BufReadPost",
-    opts = {
-      suggestion = {
-        enabled = true,
-        auto_trigger = true,
-        hide_during_completion = true,
-        debounce = 15,
-        trigger_on_accept = true,
-        keymap = {
-          accept = "<C-]>",
-          accept_word = false,
-          accept_line = false,
-          next = "<M-]>",
-          prev = "<M-[>",
-          dismiss = false,
-          toggle_auto_trigger = false,
-        },
-      },
-      panel = { enabled = false },
-      filetypes = {
-        markdown = true,
-        help = true,
-      },
-    },
-  },
-
   {
     "sudo-tee/opencode.nvim",
     config = function()
@@ -240,7 +209,13 @@ require('lazy').setup({
     end,
   },
 
-  { 'mrjones2014/smart-splits.nvim' }, -- smarter splits (tmux integration)
+  { -- smarter splits (tmux integration). Don't lazy load: tmux only learns a pane runs nvim when it loads
+    'mrjones2014/smart-splits.nvim',
+    dependencies = {
+      -- sets @pane-is-vim for the bindings in tmux.conf (refuses to leave a zoomed pane by default)
+      { 'smart-splits-nvim/backend-tmux', main = 'smart-splits-backend-tmux' },
+    },
+  },
 
   {
     -- Adds git related signs to the gutter, as well as utilities for managing changes
@@ -254,15 +229,29 @@ require('lazy').setup({
         topdelete = { text = '‾' },
         changedelete = { text = '~' },
       },
+      -- inline blame at the end of the cursor line, toggled with :Gblame
+      current_line_blame_opts = { virt_text_pos = 'eol', delay = 300 },
+      current_line_blame_formatter = '<author>, <author_time:%R> • <summary>',
       on_attach = function(bufnr)
-        vim.keymap.set('n', '<leader>hp', require('gitsigns').preview_hunk, { buffer = bufnr, desc = 'Preview git hunk' })
-        -- don't override the built-in and fugitive keymaps
         local gs = package.loaded.gitsigns
-        vim.keymap.set({ 'n', 'v' }, ']h', function() gs.next_hunk() end, { expr = true, buffer = bufnr, desc = 'Jump to next hunk' })
-        vim.keymap.set({ 'n', 'v' }, '[h', function() gs.prev_hunk() end, { expr = true, buffer = bufnr, desc = 'Jump to previous hunk' })
+        local map = function(mode, keys, func, desc)
+          vim.keymap.set(mode, keys, func, { buffer = bufnr, desc = desc })
+        end
+        -- hunk actions (vs the git base, see GIT CONFIG). Staging a staged hunk unstages it
+        map('n', '<leader>hs', gs.stage_hunk, '[H]unk [S]tage/unstage')
+        map('v', '<leader>hs', function() gs.stage_hunk({ vim.fn.line('.'), vim.fn.line('v') }) end, '[H]unk [S]tage selection')
+        map('n', '<leader>hr', gs.reset_hunk, '[H]unk [R]eset')
+        map('v', '<leader>hr', function() gs.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') }) end, '[H]unk [R]eset selection')
+        map('n', '<leader>hS', gs.stage_buffer, '[H]unk [S]tage buffer')
+        map('n', '<leader>hR', gs.reset_buffer, '[H]unk [R]eset buffer')
+        map('n', '<leader>hp', gs.preview_hunk, '[H]unk [P]review')
+        map('n', '<leader>hi', gs.preview_hunk_inline, '[H]unk preview [I]nline')
       end,
     },
   },
+
+  -- git commands: :Git status, :Gvdiffsplit, :Git difftool (hunks -> quickfix), :Git blame, :Gclog
+  'tpope/vim-fugitive',
 
   -- EXTRA WORK PLUGINS
   {
@@ -319,7 +308,9 @@ require('mini.bracketed').setup({ -- combine '[' or ']' for motion
   -- Disable <Space> suffix to avoid mini.clue intercepting <leader><Space>
   -- (mini.bracketed maps [<Space>/]<Space> for blank line jumps by default)
   blankline = { suffix = '' },
-}) 
+  -- keep the native ]c/[c (next/prev change) in diff windows
+  comment = { suffix = '' },
+})
 require('mini.jump2d').setup({
   mappings = {
     start_jumping = 's',
@@ -348,42 +339,7 @@ vim.api.nvim_create_autocmd('ModeChanged', {
 })
 require('mini.completion').setup() -- auto complete (A-Space / C-n to trigger, C-Space to confirm)
 vim.keymap.set('i', '<C-Space>', '<C-y>', { desc = 'Confirm completion selection' })
-require('mini.git').setup() -- git commands and signs in gutter (:h :Git :h MiniGit-examples :h MiniGit.enable() :h MiniGit.get_buf_data())
 require('mini.files').setup({ mappings = { close = '<C-c>' } }) -- file explorer (':h MiniFile' '<leader>e' to open '=' to sync buff with FS)
--- miniclue = require('mini.clue') -- Shows keybinds. Window will pop after 1 sec of a keybind started but no ended eg: <leader>, <">. <C-d> <C-u> to scroll in clue
--- miniclue.setup({ -- show possible keybinds after pressing a trigger key
---   triggers = {
---     -- Leader triggers
---     { mode = { 'n', 'x' }, keys = '<Leader>' },
---     -- `[` and `]` keys
---     { mode = 'n', keys = '[' },
---     { mode = 'n', keys = ']' },
---     -- Built-in completion
---     { mode = 'i', keys = '<C-x>' },
---     -- `g` key
---     { mode = { 'n', 'x' }, keys = 'g' },
---     -- Marks
---     { mode = { 'n', 'x' }, keys = "'" },
---     { mode = { 'n', 'x' }, keys = '`' },
---     -- Registers
---     { mode = { 'n', 'x' }, keys = '"' },
---     { mode = { 'i', 'c' }, keys = '<C-r>' },
---     -- Window commands
---     { mode = 'n', keys = '<C-w>' },
---     -- `z` key
---     { mode = { 'n', 'x' }, keys = 'z' },
---   },
---   clues = {
---     -- Enhance this by adding descriptions for <Leader> mapping groups
---     miniclue.gen_clues.square_brackets(),
---     miniclue.gen_clues.builtin_completion(),
---     miniclue.gen_clues.g(),
---     miniclue.gen_clues.marks(),
---     miniclue.gen_clues.registers(),
---     miniclue.gen_clues.windows(),
---     miniclue.gen_clues.z(),
---   },
--- })
 
 vim.keymap.set("n",  "<C-w>z", function()
   if vim.t.zoomed then
@@ -397,30 +353,6 @@ vim.keymap.set("n",  "<C-w>z", function()
     vim.t.zoomed = true
   end
 end, { desc = "Toggle zoom (tmux-style)" })
-
--- Bind a key to show the blame/commit info for the current line
-vim.keymap.set('n', '<leader>gb', function()
-  require('mini.git').show_at_cursor()
-end, { desc = 'Show git blame at cursor' })
-
--- aligned git blame
-local align_blame = function(au_data)
-  if au_data.data.git_subcommand ~= 'blame' then return end
-
-  -- Align blame output with source
-  local win_src = au_data.data.win_source
-  vim.wo.wrap = false
-  vim.fn.winrestview({ topline = vim.fn.line('w0', win_src) })
-  vim.api.nvim_win_set_cursor(0, { vim.fn.line('.', win_src), 0 })
-
-  -- Bind both windows so that they scroll together
-  vim.wo[win_src].scrollbind, vim.wo.scrollbind = true, true
-end
-
-local au_opts = { pattern = 'MiniGitCommandSplit', callback = align_blame }
-vim.api.nvim_create_autocmd('User', au_opts)
-
-vim.api.nvim_create_user_command('Blame', "vertical Git blame -- %", { desc = 'Show git blame for current file' })
 
 -- Keymaps for better default experience
 -- See `:help vim.keymap.set()`
@@ -584,6 +516,232 @@ vim.keymap.set('n', '<leader>sd', require('telescope.builtin').diagnostics, { de
 vim.keymap.set('n', '<leader>?', require('telescope.builtin').keymaps, { desc = 'Keymaps' })
 vim.keymap.set('n', '<leader>fq', require('telescope.builtin').quickfix, { desc = '[F]ind [Q]uickfix' })
 vim.keymap.set('n', '<leader>sr', require('telescope.builtin').resume, { desc = '[S]earch [R]esume' })
+vim.keymap.set('n', '<leader>fQ', require('telescope.builtin').quickfixhistory, { desc = '[F]ind [Q]uickfix history' })
+
+-- GIT CONFIG
+-- fugitive: :Git status, side-by-side diffs, difftool (hunks -> quickfix), blame, log
+-- gitsigns: gutter signs, ]h/[h, hunk staging (<leader>h*), inline blame
+-- telescope: picking refs/commits, browsing the quickfix list (<leader>fq, <leader>fQ)
+--
+-- Everything "vs base" (gutter signs, ]h/[h, <leader>gq, <leader>gt, <leader>gd, <leader>gc) diffs
+-- against a single base ref. nil = the index, i.e. unstaged changes (what an agent did since <leader>ga)
+local git_base = { rev = nil, label = nil }
+
+-- run git in the repo of the current buffer (works in fugitive:// buffers), nil on failure
+local function git(args)
+  local root = vim.fn.FugitiveWorkTree()
+  local cmd = { 'git', '-C', root ~= '' and root or vim.fn.getcwd() }
+  local out = vim.fn.systemlist(vim.list_extend(cmd, args))
+  if vim.v.shell_error ~= 0 then return nil end
+  return out
+end
+
+local function set_git_base(rev, label)
+  git_base.rev, git_base.label = rev, label
+  require('gitsigns').change_base(rev, true)
+  vim.cmd.redrawstatus({ bang = true })
+  vim.notify('Git base: ' .. (label or 'index (unstaged changes)'))
+end
+
+-- show the base in the statusline git section when it isn't the index, e.g. " local Δ main..."
+local section_git = MiniStatusline.section_git
+MiniStatusline.section_git = function(args)
+  local summary = section_git(args)
+  if summary == '' or not git_base.label then return summary end
+  return summary .. ' Δ ' .. git_base.label
+end
+
+-- untracked files never show up in `git diff`, so say when some are being left out
+local function warn_untracked()
+  local untracked = git({ 'ls-files', '--others', '--exclude-standard' }) or {}
+  if #untracked > 0 then
+    vim.notify(#untracked .. ' untracked file(s) not in the diff, review them with <leader>gg (I = intent-to-add)', vim.log.levels.WARN)
+  end
+end
+
+-- `<parent> <sha>` for difftool, using the empty tree as the parent of a root commit
+local function commit_range(sha)
+  local parent = git({ 'rev-parse', '--verify', '-q', sha .. '~1' })
+  return (parent and parent[1] or git({ 'hash-object', '-t', 'tree', '/dev/null' })[1]) .. ' ' .. sha
+end
+
+-- telescope picker of refs: `extra` entries on top, then branches, remotes, tags and recent commits.
+-- An entry is { rev, kind, label?, desc?, preview? } where preview is the git args shown in the preview
+local function pick_ref(title, extra, on_pick)
+  local refs = vim.deepcopy(extra or {})
+  local fmt = '--format=%(refname:short)%09%(refname)%09%(contents:subject)'
+  for _, line in ipairs(git({ 'for-each-ref', '--sort=-committerdate', fmt, 'refs/heads', 'refs/remotes', 'refs/tags' }) or {}) do
+    local name, full, subject = line:match('^(.-)\t(.-)\t(.*)$')
+    if name and not full:match('/HEAD$') then -- skip origin/HEAD
+      local kind = full:match('^refs/tags/') and 'tag' or full:match('^refs/remotes/') and 'remote' or 'branch'
+      table.insert(refs, { rev = name, kind = kind, desc = subject })
+    end
+  end
+  for _, line in ipairs(git({ 'log', '-n', '100', '--format=%h%x09%s' }) or {}) do
+    local sha, subject = line:match('^(.-)\t(.*)$')
+    table.insert(refs, { rev = sha, kind = 'commit', desc = subject })
+  end
+
+  local actions = require('telescope.actions')
+  local action_state = require('telescope.actions.state')
+  local root = vim.fn.FugitiveWorkTree()
+  require('telescope.pickers').new({}, {
+    prompt_title = title,
+    finder = require('telescope.finders').new_table({
+      results = refs,
+      entry_maker = function(ref)
+        local display = string.format('%-7s %-30s %s', ref.kind, ref.label or ref.rev, ref.desc or '')
+        return { value = ref, display = display, ordinal = display }
+      end,
+    }),
+    sorter = require('telescope.config').values.generic_sorter({}),
+    previewer = require('telescope.previewers').new_buffer_previewer({
+      title = 'Git',
+      define_preview = function(self, entry)
+        local args = entry.value.preview or { 'log', '--oneline', '--decorate', '--graph', '-n', '200', entry.value.rev }
+        require('telescope.previewers.utils').job_maker(vim.list_extend({ 'git', '-C', root }, args), self.state.bufnr, {})
+      end,
+    }),
+    attach_mappings = function(prompt_bufnr)
+      actions.select_default:replace(function()
+        local entry = action_state.get_selected_entry()
+        actions.close(prompt_bufnr)
+        if entry then vim.schedule(function() on_pick(entry.value) end) end
+      end)
+      return true
+    end,
+  }):find()
+end
+
+-- pick ref A, then ref B, then call on_pick(a, b). b is nil for the working tree
+local function pick_two_refs(title, on_pick)
+  pick_ref(title .. ': from (A)', nil, function(a)
+    pick_ref(title .. ': ' .. a.rev .. ' to (B)', {
+      { kind = 'special', label = 'working tree', desc = 'files on disk', preview = { 'status', '--short' } },
+    }, function(b) on_pick(a.rev, b.rev) end)
+  end)
+end
+
+local function pick_git_base()
+  pick_ref('Git base (current: ' .. (git_base.label or 'index') .. ')', {
+    { kind = 'special', label = 'index', desc = 'unstaged changes (default)', preview = { 'diff', '--stat' } },
+    { kind = 'special', rev = 'HEAD', desc = 'all uncommitted changes', preview = { 'diff', 'HEAD', '--stat' } },
+  }, function(ref)
+    if ref.kind == 'branch' or ref.kind == 'remote' then
+      -- compare against where HEAD forked from the branch, like a PR does
+      local merge_base = git({ 'merge-base', ref.rev, 'HEAD' })
+      if not merge_base then
+        vim.notify('No merge-base between ' .. ref.rev .. ' and HEAD', vim.log.levels.ERROR)
+        return
+      end
+      set_git_base(merge_base[1], ref.rev .. '...')
+    else
+      set_git_base(ref.rev, ref.rev)
+    end
+  end)
+end
+
+-- telescope commit list for a `git log` range (nil = all of HEAD's history).
+-- <CR> loads the commit's hunks in quickfix, <C-t> opens it as side-by-side tabs, <C-o> opens fugitive's commit view
+local function pick_commits(range, title)
+  local actions = require('telescope.actions')
+  local action_state = require('telescope.actions.state')
+  require('telescope.builtin').git_commits({
+    prompt_title = title,
+    cwd = vim.fn.FugitiveWorkTree(),
+    git_command = { 'git', 'log', '--pretty=oneline', '--abbrev-commit', range },
+    attach_mappings = function(prompt_bufnr, map)
+      local with_commit = function(fn)
+        return function()
+          local sha = action_state.get_selected_entry().value
+          actions.close(prompt_bufnr)
+          fn(sha)
+        end
+      end
+      actions.select_default:replace(with_commit(function(sha) vim.cmd('Git difftool ' .. commit_range(sha)) end))
+      map({ 'i', 'n' }, '<C-t>', with_commit(function(sha) vim.cmd('Git difftool -y ' .. commit_range(sha)) end))
+      map({ 'i', 'n' }, '<C-o>', with_commit(function(sha) vim.cmd('Gedit ' .. sha) end))
+      return true
+    end,
+  })
+end
+
+-- side-by-side diff of the current file vs base (3-way during a merge conflict), or close it if already in one
+local function toggle_diff_split()
+  if vim.wo.diff then
+    -- close the git object side(s) of the diff, keep the working file
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
+      if vim.wo[win].diff and name:match('^fugitive://') then pcall(vim.api.nvim_win_close, win, false) end
+    end
+    vim.cmd('diffoff!')
+    return
+  end
+  if #(git({ 'ls-files', '--unmerged', '--', vim.fn.expand('%:p') }) or {}) > 0 then
+    vim.cmd('Gvdiffsplit!')
+  else
+    vim.cmd('Gvdiffsplit ' .. (git_base.rev or ''))
+  end
+end
+
+-- next/prev change: native diff jump inside diff windows, hunk vs base otherwise
+vim.keymap.set({ 'n', 'x' }, ']h', function()
+  if vim.wo.diff then vim.cmd.normal({ ']c', bang = true }) else require('gitsigns').nav_hunk('next') end
+end, { desc = 'Jump to next change' })
+vim.keymap.set({ 'n', 'x' }, '[h', function()
+  if vim.wo.diff then vim.cmd.normal({ '[c', bang = true }) else require('gitsigns').nav_hunk('prev') end
+end, { desc = 'Jump to previous change' })
+
+vim.keymap.set('n', '<leader>gg', '<cmd>Git<cr>', { desc = '[G]it status' })
+vim.keymap.set('n', '<leader>gq', function()
+  vim.cmd('Git difftool ' .. (git_base.rev or ''))
+  warn_untracked()
+end, { desc = '[G]it hunks vs base to [Q]uickfix' })
+vim.keymap.set('n', '<leader>gt', function()
+  vim.cmd('Git difftool -y ' .. (git_base.rev or ''))
+  warn_untracked()
+end, { desc = '[G]it changed files vs base as diff [T]abs' })
+vim.keymap.set('n', '<leader>gd', toggle_diff_split, { desc = '[G]it [D]iff file vs base (toggle)' })
+vim.keymap.set('n', '<leader>gB', pick_git_base, { desc = '[G]it pick [B]ase' })
+vim.keymap.set('n', '<leader>gR', function()
+  pick_two_refs('Compare', function(a, b) vim.cmd('Git difftool ' .. a .. ' ' .. (b or '')) end)
+end, { desc = '[G]it compare two [R]efs to quickfix' })
+vim.keymap.set('n', '<leader>gc', function()
+  local rev = git_base.rev ~= 'HEAD' and git_base.rev or nil
+  pick_commits(rev and rev .. '..HEAD', rev and 'Commits since ' .. git_base.label or 'Commits')
+end, { desc = '[G]it [C]ommits since base' })
+vim.keymap.set('n', '<leader>gC', function()
+  pick_two_refs('Commits', function(a, b) pick_commits(a .. '..' .. (b or 'HEAD'), 'Commits ' .. a .. '..' .. (b or 'HEAD')) end)
+end, { desc = '[G]it [C]ommits between two refs' })
+vim.keymap.set('n', '<leader>gf', function()
+  local actions = require('telescope.actions')
+  local action_state = require('telescope.actions.state')
+  require('telescope.builtin').git_bcommits({
+    attach_mappings = function(prompt_bufnr)
+      actions.select_default:replace(function()
+        local sha = action_state.get_selected_entry().value
+        actions.close(prompt_bufnr)
+        vim.cmd('Gvdiffsplit ' .. sha)
+      end)
+      return true
+    end,
+  })
+end, { desc = '[G]it [F]ile history' })
+vim.keymap.set('x', '<leader>gl', ':Gclog<cr>', { desc = '[G]it [L]ine history to quickfix' })
+vim.keymap.set('n', '<leader>gb', function() require('gitsigns').blame_line({ full = true }) end, { desc = '[G]it [B]lame line' })
+vim.keymap.set('n', '<leader>gA', '<cmd>Git blame<cr>', { desc = '[G]it [A]nnotate file (blame)' })
+vim.keymap.set('n', '<leader>gm', '<cmd>Git mergetool<cr>', { desc = '[G]it [M]erge conflicts to quickfix' })
+vim.keymap.set('n', '<leader>ga', function()
+  vim.cmd('Git add -A')
+  vim.notify('Checkpoint: everything staged, new changes will show as unstaged')
+end, { desc = '[G]it [A]gent checkpoint (stage all)' })
+
+vim.api.nvim_create_user_command('Blame', 'Git blame', { desc = 'Show git blame for current file' })
+vim.api.nvim_create_user_command('Diff', toggle_diff_split, { desc = 'Toggle side-by-side diff vs git base' })
+vim.api.nvim_create_user_command('Gblame', function()
+  local enabled = require('gitsigns').toggle_current_line_blame()
+  vim.notify('Inline blame ' .. (enabled and 'on' or 'off'))
+end, { desc = 'Toggle blame at the end of the cursor line' })
 
 -- mason-lspconfig requires that these setup functions are called in this order
 -- before setting up the servers.
@@ -717,27 +875,27 @@ require('smart-splits').setup({
     'quickfix',
     'prompt',
   },
-  ignored_filetypes = { }, -- Ignored filetypes (only while resizing)
-  -- the default number of lines/columns to resize by at a time
-  default_amount = 3,
-  at_edge = 'wrap',
-  float_win_behavior = 'previous',
-  move_cursor_same_row = false,
-  cursor_follows_swapped_bufs = false,
-  ignored_events = { -- ignores some autocmd
-    -- 'BufEnter',
-    'WinEnter',
+  ignored_filetypes = { }, -- Ignored filetypes
+  resize = {
+    amount = 3, -- the default number of lines/columns to resize by at a time
+    ignored_events = { -- ignores some autocmd while resizing
+      -- 'BufEnter',
+      'WinEnter',
+    },
   },
-  -- enable or disable a multiplexer integration;
-  -- automatically determined, unless explicitly disabled or set,
-  -- by checking the $TERM_PROGRAM environment variable,
-  -- and the $KITTY_LISTEN_ON environment variable for Kitty.
-  -- You can also set this value by setting `vim.g.smart_splits_multiplexer_integration`
-  -- before the plugin is loaded (e.g. for lazy environments).
-  multiplexer_integration = nil,
-  disable_multiplexer_nav_when_zoomed = true,
-  -- default logging level, one of: 'trace'|'debug'|'info'|'warn'|'error'|'fatal'
-  log_level = 'info',
+  move = {
+    at_edge = 'wrap', -- keep in step with the tmux.conf bindings, which wrap too
+    same_row = false,
+    float = 'previous',
+  },
+  swap = { move_cursor = false },
+  mux = {
+    -- no auto-detection anymore, the backend plugin has to be named
+    backend = 'smart-splits-backend-tmux',
+    warn_if_unusable = false, -- don't warn when nvim runs outside tmux
+  },
+  -- logging level, one of: 'trace'|'debug'|'info'|'warn'|'error'
+  log = { level = 'info' },
 })
 
 vim.keymap.set({'n', 't'}, '<A-h>', require('smart-splits').resize_left)
@@ -749,7 +907,8 @@ vim.keymap.set({'n', 't'}, '<C-h>', require('smart-splits').move_cursor_left)
 vim.keymap.set({'n', 't'}, '<C-j>', require('smart-splits').move_cursor_down)
 vim.keymap.set({'n', 't'}, '<C-k>', require('smart-splits').move_cursor_up)
 vim.keymap.set({'n', 't'}, '<C-l>', require('smart-splits').move_cursor_right)
-vim.keymap.set({'n', 't'}, '<C-\\>', require('smart-splits').move_cursor_previous)
+-- smart-splits dropped move_cursor_previous, go to the previous nvim window instead
+vim.keymap.set({'n', 't'}, '<C-\\>', function() vim.cmd.wincmd('p') end)
 -- swapping buffers between windows
 vim.keymap.set({'n'}, '<leader><leader>h', require('smart-splits').swap_buf_left)
 vim.keymap.set({'n'}, '<leader><leader>j', require('smart-splits').swap_buf_down)
@@ -829,4 +988,17 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 vim.api.nvim_create_user_command('Cleanup', '%s/\\s\\+$//e', { nargs = 0 }) -- :Cleanup trim the trailing white spaces
 vim.api.nvim_create_user_command('Table', ":!column -t -s '|' -o '|'<CR>", { nargs = 0 }) -- :Table to format markdown tables
-vim.api.nvim_create_user_command('Diff', 'lua MiniDiff.toggle_overlay()<CR>', { nargs = 0 }) -- :Diff to toggle git diff view
+
+-- some extra neovide controls
+if vim.g.neovide then
+  vim.g.neovide_scale_factor = 1.0
+  local change_scale_factor = function(delta)
+    vim.g.neovide_scale_factor = vim.g.neovide_scale_factor * delta
+  end
+  vim.keymap.set("n", "<C-=>", function()
+    change_scale_factor(1.10)
+  end, { desc = 'Neovide zoom in' })
+  vim.keymap.set("n", "<C-->", function()
+    change_scale_factor(1/1.10)
+  end, { desc = 'Neovide zoom out' })
+end
