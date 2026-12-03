@@ -18,3 +18,32 @@ indicator_fields = ["Title"]
 indicator_visualizer = "Background"
 menu_visualizer = true
 visualizer_framerate = 30
+
+[appearance]
+style = "Islands" # Options: "Islands", "Solid", "Gradient"
+primary_color = "#d79921"   # Gruvbox Yellow
+success_color = "#98971a"   # Gruvbox Green
+text_color = "#ebdbb2"      # Gruvbox Foreground (Light Cream)
+
+workspace_colors = [
+  "#d79921", # Yellow
+  "#98971a", # Green
+  "#458588", # Blue
+  "#b16286", # Purple
+  "#689d6a", # Aqua
+  "#d65d0e"  # Orange
+]
+
+special_workspace_colors = [
+  "#d65d0e", # Orange
+  "#cc241d"  # Red
+]
+
+[appearance.background_color]
+base = "#282828"   # bg0 (Main dark background)
+weak = "#3c3836"   # bg1 (Module/island background)
+strong = "#504945" # bg2 (Hover/active states)
+
+[appearance.danger_color]
+base = "#cc241d"   # Gruvbox Red
+weak = "#d65d0e"   # Gruvbox Orange

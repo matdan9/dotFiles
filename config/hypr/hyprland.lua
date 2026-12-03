@@ -42,9 +42,10 @@ hl.monitor({
 ---- MY PROGRAMS ----
 ---------------------
 
-local terminal    = "alacritty"
+local terminal    = "ghostty"
 local fileManager = "thunar"
-local menu        = "wofi --insensitive --allow-images --gtk-dark --show run"
+-- local menu        = "wofi --insensitive --allow-images --gtk-dark --show run"
+local menu        = "rofi -show combi"
 
 -------------------
 ---- AUTOSTART ----
@@ -121,6 +122,18 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 ---- LOOK AND FEEL ----
 -----------------------
 
+local gruvbox = {
+  bg0 = "282828",
+  bg1 = "3c3836",
+  fg = "ebdbb2",
+  red = "cc241d",
+  green = "98971a",
+  yellow = "d79921",
+  blue = "458588",
+  aqua = "689d6a",
+  orange = "d65d0e",
+}
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
@@ -128,10 +141,9 @@ hl.config({
         gaps_out = 5,
 
         border_size = 2,
-
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = { colors = {"rgba(" .. gruvbox.aqua .. "ff)", "rgba(" .. gruvbox.blue .. "ff)"}, angle = 45 },
+            inactive_border =  "rgba(" .. gruvbox.bg0 .. "ff)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -144,8 +156,8 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
-        rounding_power = 2,
+        -- rounding       = 10,
+        -- rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
@@ -316,7 +328,9 @@ local closeWindowBind = hl.bind(mainMod .. "+ SHIFT + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort"))
 hl.bind(mainMod .. " + W", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + E", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))

@@ -1,0 +1,5 @@
+theme = Gruvbox Dark Hard
+font-family = Hack Nerd Font Mono
+cursor-style = block
+cursor-style-blink = true
+shell-integration-features = no-cursor
