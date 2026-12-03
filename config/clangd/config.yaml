@@ -1,0 +1,8 @@
+# User-level clangd config (~/.config/clangd/config.yaml), applies to every project.
+CompileFlags:
+  # ESP-IDF compiles with GCC, clangd parses with clang: drop the GCC-only flags clang rejects
+  # (Espressif's clangd reports each one as an error on line 1).
+  Remove:
+    - -fno-shrink-wrap
+    - -fstrict-volatile-bitfields
+    - -fno-tree-switch-conversion

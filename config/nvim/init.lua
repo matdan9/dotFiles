@@ -590,6 +590,37 @@ vim.api.nvim_create_user_command('Gblame', function()
   vim.notify('Inline blame ' .. (enabled and 'on' or 'off'))
 end, { desc = 'Toggle blame at the end of the cursor line' })
 
+-- clangd for ESP-IDF firmware. compile_commands.json only has the flags CMake wrote: the cross GCC's
+-- own libc/libstdc++ include dirs are implicit, so clangd fills in the host's (/usr/include) instead.
+-- --query-driver lets clangd run the toolchain GCC to ask for its real include dirs and target.
+-- clangd only takes it on the command line (it executes a binary): `QueryDriver:` in a .clangd is ignored.
+local clangd_query_driver = '--query-driver=' .. vim.fn.expand('~/.espressif/tools') .. '/**/bin/*-elf-g*'
+
+-- Espressif's clangd for an ESP-IDF build: upstream clang doesn't treat the xtensa target as bare
+-- metal and still appends the host's /usr/include, so newlib's limits.h pulls in glibc's.
+-- Decided on the compile database, not on sdkconfig: a host build (unit tests, simulator) of the
+-- same repo keeps the upstream clangd.
+local function esp_clangd(root_dir)
+  for _, cdb_path in ipairs({ root_dir .. '/compile_commands.json', root_dir .. '/build/compile_commands.json' }) do
+    local cdb = io.open(cdb_path)
+    if cdb then
+      local head = cdb:read(4096) or ''
+      cdb:close()
+      if not head:find('esp%w*%-elf%-g') then return nil end -- the compiler of the first entry
+      local found = vim.fn.glob('~/.espressif/tools/esp-clang/*/esp-clang/bin/clangd', false, true)
+      return found[#found] -- newest installed
+    end
+  end
+end
+
+vim.lsp.config('clangd', {
+  cmd = function(dispatchers, config)
+    local clangd = config.root_dir and esp_clangd(config.root_dir) or 'clangd'
+    return vim.lsp.rpc.start({ clangd, clangd_query_driver }, dispatchers,
+      { cwd = config.cmd_cwd, env = config.cmd_env, detached = config.detached })
+  end,
+})
+
 -- mason-lspconfig requires that these setup functions are called in this order
 -- before setting up the servers.
 require('mason').setup()
